@@ -91,13 +91,17 @@ draft: false
 
 ## 디자인 원칙
 
-**깔끔하고 읽기 좋게**가 최우선입니다. 장식보다 타이포그래피와 여백으로 승부합니다.
+**따뜻한 에세이형**입니다. 잡지처럼 글 읽는 느낌을 살리고, 장식보다 타이포그래피와 여백으로 승부합니다.
 
-- 본문 폭: `max-width: 68ch` 내외, 가운데 정렬
-- 글꼴: 시스템 폰트 스택 우선, 한글은 `"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR"` 순
-- 본문 `font-size: 1.0625rem`~`1.125rem`, `line-height: 1.75`, 한글 가독성을 위해 `word-break: keep-all`
+- 본문 폭: `max-width: 62ch` 내외, 가운데 정렬
+- 글꼴: 웹폰트 없이 시스템 폰트만 사용
+  - 제목, 사이트 이름, 인용문, 이전/다음 글 제목: 세리프 `"Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang"` 순
+  - 본문: 산세리프 `"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR"` 순 (화면에서 긴 글은 산세리프가 더 읽기 편함)
+- 본문 `font-size: 1.0625rem`~`1.125rem`, `line-height: 1.85`, 한글 가독성을 위해 `word-break: keep-all`
 - 제목/본문/보조 텍스트 위계는 크기와 굵기, 색 대비로만 구분
-- 색은 절제: 배경, 텍스트, 보조 텍스트, 테두리, 강조색 1개
+- 색은 절제: 아이보리 배경, 먹색 텍스트, 보조 텍스트, 테두리, 테라코타 강조색 1개
+- 강조색은 링크, 태그, 목록 기호, 인용문 테두리, 글 제목 아래 짧은 선에만 씁니다
+- 수평선과 푸터 구분은 선 대신 가운데 점 세 개(`· · ·`)로 표현합니다
 - 애니메이션은 테마 전환 정도로 최소화하고 `prefers-reduced-motion`을 존중
 
 ### 다크 모드
@@ -111,9 +115,11 @@ draft: false
 
 ```css
 :root {
-  --bg: #ffffff; --text: #1f2328; --muted: #656d76;
-  --border: #d0d7de; --accent: #0969da; --code-bg: #f6f8fa;
+  --bg: #faf7f2; --text: #2b2722; --muted: #6f675d;
+  --border: #e4ddd2; --accent: #a4532c; --code-bg: #f2ece3;
 }
+/* 다크 값: --bg: #1c1a17; --text: #ebe5db; --muted: #a39a8d;
+   --border: #3a352f; --accent: #e0936a; --code-bg: #26231f; */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { /* 다크 값 */ }
 }
