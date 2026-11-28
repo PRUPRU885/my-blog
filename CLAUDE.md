@@ -43,6 +43,13 @@ npx --yes serve dist
 - 빌드 결과는 `dist/`에 생성됩니다. 빌드 전에 `dist/`를 비우고 새로 만듭니다.
 - 로컬 확인은 정적 서버로 `dist/`를 띄웁니다(`python -m http.server -d dist`도 가능).
 
+## 배포
+
+- 저장소: https://github.com/PRUPRU885/my-blog
+- 사이트: https://prupru885.github.io/my-blog/
+- `main`에 푸시하면 `.github/workflows/deploy.yml`이 `node scripts/build.js`로 빌드해 `dist/`를 GitHub Pages에 배포합니다. `dist/`는 커밋하지 않습니다.
+- 사이트가 `/my-blog/` 하위 경로에서 열리므로 템플릿의 링크와 자산 경로는 항상 `{{root}}` 기반 상대 경로로 씁니다(`/assets/...` 같은 절대 경로 금지).
+
 ## 글 작성 형식
 
 각 마크다운 파일은 맨 위에 front matter를 둡니다.
