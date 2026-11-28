@@ -1,0 +1,11 @@
+{
+  "name": "my-blog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "마크다운을 정적 블로그로 변환하는 프로젝트",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "serve": "npx --yes serve dist"
+  }
+}
