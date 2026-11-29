@@ -355,6 +355,10 @@ main {
 .app-preview .pv-t3 text { fill: var(--bg); }
 .app-preview .pv-t4 rect { fill: var(--text); }
 .app-preview .pv-t4 text { fill: var(--bg); }
+.app-preview .pv-ink { fill: var(--text); }
+.app-preview .pv-fill { fill: var(--accent); }
+.app-preview .pv-light { fill: var(--bg); }
+.app-preview .pv-grid { fill: none; stroke: var(--border); stroke-width: 0.5; }
 
 .app-card-title {
   margin: 0;
