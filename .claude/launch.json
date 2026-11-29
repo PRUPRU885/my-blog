@@ -6,6 +6,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["--yes", "serve", "dist", "-l", "4173"],
       "port": 4173
+    },
+    {
+      "name": "apps",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4174", "-b", "127.0.0.1"],
+      "port": 4174
     }
   ]
 }

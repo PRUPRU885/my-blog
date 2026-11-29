@@ -8,6 +8,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const POSTS_DIR = path.join(ROOT, 'posts');
 const TEMPLATES_DIR = path.join(ROOT, 'templates');
 const ASSETS_DIR = path.join(ROOT, 'assets');
+const APPS_DIR = path.join(ROOT, 'apps');
 const DIST_DIR = path.join(ROOT, 'dist');
 
 const SITE = {
@@ -84,6 +85,65 @@ function loadPosts() {
   return posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
+/** 배포에서 뺄 앱 내부 문서·테스트 파일 */
+const APP_EXCLUDE = new Set(['spec.md', 'review.md', 'app.json', 'preview.svg']);
+
+/** apps/{이름}/app.json이 있는 폴더를 웹앱으로 읽는다 */
+function loadApps() {
+  if (!fs.existsSync(APPS_DIR)) return [];
+  const apps = [];
+
+  for (const entry of fs.readdirSync(APPS_DIR, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const dir = path.join(APPS_DIR, entry.name);
+    const metaPath = path.join(dir, 'app.json');
+    if (!fs.existsSync(metaPath)) continue;
+
+    try {
+      const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+      const previewPath = path.join(dir, 'preview.svg');
+      apps.push({
+        slug: entry.name,
+        title: meta.title || entry.name,
+        description: meta.description || '',
+        order: Number.isFinite(meta.order) ? meta.order : 999,
+        // 미리보기 SVG는 인라인으로 넣어 블로그의 색 변수(다크 모드 포함)를 그대로 쓴다
+        preview: fs.existsSync(previewPath) ? fs.readFileSync(previewPath, 'utf8').trim() : '',
+      });
+    } catch (err) {
+      throw new Error(`apps/${entry.name}/app.json 처리 중 오류: ${err.message}`);
+    }
+  }
+
+  return apps.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
+}
+
+function renderApps(apps) {
+  if (!apps.length) return '';
+  const items = apps
+    .map(
+      (a) => `<li>
+  <article class="app-card">
+    <a class="app-card-link" href="./apps/${escapeHtml(a.slug)}/">
+      ${a.preview ? `<div class="app-card-preview">${a.preview}</div>` : ''}
+      <div class="app-card-body">
+        <h2 class="app-card-title">${escapeHtml(a.title)}</h2>
+        ${a.description ? `<p class="app-card-desc">${escapeHtml(a.description)}</p>` : ''}
+        <span class="app-card-cta" aria-hidden="true">해 보기 →</span>
+      </div>
+    </a>
+  </article>
+</li>`
+    )
+    .join('\n');
+  return `<section class="apps" aria-labelledby="apps-label">
+<p class="section-label" id="apps-label">만든 것들</p>
+<ul class="app-list">
+${items}
+</ul>
+</section>`;
+}
+
 /** 이전 글 = 더 오래된 글(왼쪽), 다음 글 = 더 최신 글(오른쪽) */
 function pageNav(newer, older) {
   if (!newer && !older) return '';
@@ -105,6 +165,7 @@ function build() {
   fs.mkdirSync(DIST_DIR, { recursive: true });
 
   const posts = loadPosts();
+  const apps = loadApps();
 
   // 글 페이지
   posts.forEach((post, idx) => {
@@ -155,7 +216,12 @@ function build() {
     description: SITE.description,
     siteTitle: SITE.title,
     year,
-    main: render(indexTpl, { siteTitle: SITE.title, siteDescription: SITE.description, list }),
+    main: render(indexTpl, {
+      siteTitle: SITE.title,
+      siteDescription: SITE.description,
+      apps: renderApps(apps),
+      list,
+    }),
   });
   fs.writeFileSync(path.join(DIST_DIR, 'index.html'), indexPage);
 
@@ -164,7 +230,18 @@ function build() {
     fs.cpSync(ASSETS_DIR, path.join(DIST_DIR, 'assets'), { recursive: true });
   }
 
-  console.log(`✓ 글 ${posts.length}개 빌드 완료 (dist/, ${Date.now() - started}ms)`);
+  // 웹앱 복사 (spec·review·테스트 등 내부 파일은 제외)
+  if (fs.existsSync(APPS_DIR)) {
+    fs.cpSync(APPS_DIR, path.join(DIST_DIR, 'apps'), {
+      recursive: true,
+      filter: (src) => {
+        const name = path.basename(src);
+        return !APP_EXCLUDE.has(name) && !name.endsWith('.test.js');
+      },
+    });
+  }
+
+  console.log(`✓ 글 ${posts.length}개, 웹앱 ${apps.length}개 빌드 완료 (dist/, ${Date.now() - started}ms)`);
 }
 
 try {

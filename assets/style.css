@@ -286,6 +286,109 @@ main {
   font-size: 0.8125rem;
 }
 
+/* 섹션 이름 (만든 것들 / 글) */
+.section-label {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+}
+
+/* ==========================================================
+   웹앱 카드
+   ========================================================== */
+.apps {
+  margin-bottom: 48px;
+}
+
+.app-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.app-list > li + li {
+  margin-top: 16px;
+}
+
+.app-card-link {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+
+.app-card-link:hover {
+  border-color: var(--accent);
+}
+
+.app-card-preview {
+  width: 100%;
+  max-width: 200px;
+}
+
+.app-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.app-preview .pv-board { fill: var(--code-bg); }
+.app-preview .pv-cell { fill: var(--border); }
+.app-preview text {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.app-preview .pv-t1 rect { fill: var(--bg); }
+.app-preview .pv-t1 text { fill: var(--text); }
+.app-preview .pv-t2 rect { fill: var(--bg); stroke: var(--accent); stroke-width: 1; }
+.app-preview .pv-t2 text { fill: var(--accent); }
+.app-preview .pv-t3 rect { fill: var(--accent); }
+.app-preview .pv-t3 text { fill: var(--bg); }
+.app-preview .pv-t4 rect { fill: var(--text); }
+.app-preview .pv-t4 text { fill: var(--bg); }
+
+.app-card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.app-card-desc {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.app-card-cta {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--accent);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 560px) {
+  .app-card-link {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .app-card-preview {
+    flex: 0 0 140px;
+  }
+}
+
 .empty {
   color: var(--muted);
   font-family: var(--font-serif);

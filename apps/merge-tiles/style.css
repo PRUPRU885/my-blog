@@ -1,0 +1,522 @@
+/* ==========================================================
+   숫자 포개기: 색 토큰 (블로그 값 복사, 앱 자체 완결)
+   타일은 아이보리 종이 → 테라코타 → 먹색으로 짙어짐
+   대비는 모든 bg/글자 쌍 4.5:1 이상으로 확인함
+   ========================================================== */
+:root {
+  --bg: #faf7f2;
+  --text: #2b2722;
+  --muted: #6f675d;
+  --border: #e4ddd2;
+  --accent: #a4532c;
+  --code-bg: #f2ece3;
+  --cell-bg: #ece5da;
+  --overlay-bg: rgba(250, 247, 242, 0.88);
+  color-scheme: light;
+
+  --tile-2-bg: #f2ece3;    --tile-2-fg: #2b2722;
+  --tile-4-bg: #ebe0cf;    --tile-4-fg: #2b2722;
+  --tile-8-bg: #e6cfb3;    --tile-8-fg: #2b2722;
+  --tile-16-bg: #ddb38f;   --tile-16-fg: #2b2722;
+  --tile-32-bg: #d2946c;   --tile-32-fg: #2b2722;
+  --tile-64-bg: #a4532c;   --tile-64-fg: #faf7f2;
+  --tile-128-bg: #8a4424;  --tile-128-fg: #faf7f2;
+  --tile-256-bg: #6e3a22;  --tile-256-fg: #faf7f2;
+  --tile-512-bg: #4f3527;  --tile-512-fg: #faf7f2;
+  --tile-1024-bg: #2b2722; --tile-1024-fg: #e0936a;
+  --tile-max-bg: #2b2722;  --tile-max-fg: #faf7f2;
+
+  --font-serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", Georgia,
+    "Times New Roman", serif;
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+  --radius: 4px;
+  --gap: clamp(6px, 2vw, 10px);
+  --move-ms: 110ms;
+  --pop-ms: 140ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1c1a17;
+    --text: #ebe5db;
+    --muted: #a39a8d;
+    --border: #3a352f;
+    --accent: #e0936a;
+    --code-bg: #26231f;
+    --cell-bg: #2a2622;
+    --overlay-bg: rgba(28, 26, 23, 0.88);
+    color-scheme: dark;
+
+    --tile-2-bg: #2e2a25;    --tile-2-fg: #ebe5db;
+    --tile-4-bg: #383129;    --tile-4-fg: #ebe5db;
+    --tile-8-bg: #4a3a2c;    --tile-8-fg: #ebe5db;
+    --tile-16-bg: #5c412d;   --tile-16-fg: #ebe5db;
+    --tile-32-bg: #74482d;   --tile-32-fg: #f4eee5;
+    --tile-64-bg: #8f5332;   --tile-64-fg: #f4eee5;
+    --tile-128-bg: #c2744a;  --tile-128-fg: #1c1a17;
+    --tile-256-bg: #c97a4f;  --tile-256-fg: #1c1a17;
+    --tile-512-bg: #e0936a;  --tile-512-fg: #1c1a17;
+    --tile-1024-bg: #ebe5db; --tile-1024-fg: #8a4424;
+    --tile-max-bg: #ebe5db;  --tile-max-fg: #1c1a17;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #1c1a17;
+  --text: #ebe5db;
+  --muted: #a39a8d;
+  --border: #3a352f;
+  --accent: #e0936a;
+  --code-bg: #26231f;
+  --cell-bg: #2a2622;
+  --overlay-bg: rgba(28, 26, 23, 0.88);
+  color-scheme: dark;
+
+  --tile-2-bg: #2e2a25;    --tile-2-fg: #ebe5db;
+  --tile-4-bg: #383129;    --tile-4-fg: #ebe5db;
+  --tile-8-bg: #4a3a2c;    --tile-8-fg: #ebe5db;
+  --tile-16-bg: #5c412d;   --tile-16-fg: #ebe5db;
+  --tile-32-bg: #74482d;   --tile-32-fg: #f4eee5;
+  --tile-64-bg: #8f5332;   --tile-64-fg: #f4eee5;
+  --tile-128-bg: #c2744a;  --tile-128-fg: #1c1a17;
+  --tile-256-bg: #c97a4f;  --tile-256-fg: #1c1a17;
+  --tile-512-bg: #e0936a;  --tile-512-fg: #1c1a17;
+  --tile-1024-bg: #ebe5db; --tile-1024-fg: #8a4424;
+  --tile-max-bg: #ebe5db;  --tile-max-fg: #1c1a17;
+}
+
+/* ==========================================================
+   기본
+   ========================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================
+   헤더
+   ========================================================== */
+.app-header,
+.app,
+.app-footer {
+  width: 100%;
+  max-width: calc(28rem + 32px);
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 8px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+  background: var(--code-bg);
+}
+
+/* 현재 테마의 반대쪽 아이콘을 보여줌 (라이트 → 달, 다크 → 해) */
+.icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon-sun {
+    display: block;
+  }
+
+  :root:not([data-theme="light"]) .icon-moon {
+    display: none;
+  }
+}
+
+/* ==========================================================
+   제목과 점수판
+   ========================================================== */
+.app {
+  padding-block: 16px 24px;
+}
+
+.app-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 7vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+/* 블로그 글 제목 아래와 같은 강조색 짧은 선 */
+.app-title::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-top: 12px;
+  background: var(--accent);
+}
+
+.app-lead {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+.scores {
+  display: flex;
+  gap: 32px;
+  margin: 24px 0 16px;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.score-label {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
+
+.score-row {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.score-value {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-gain-slot {
+  position: relative;
+  min-width: 2.5em;
+  height: 1em;
+}
+
+.score-gain {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: gain-float 600ms ease-out forwards;
+}
+
+@keyframes gain-float {
+  0% { opacity: 0; transform: translateY(4px); }
+  20% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+
+/* ==========================================================
+   보드
+   ========================================================== */
+.board {
+  position: relative;
+  width: min(100%, 26rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  padding: var(--gap);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  /* 보드 위 스와이프 중 페이지 스크롤·새로고침 제스처 막기 */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.cells,
+.tiles {
+  position: absolute;
+  inset: var(--gap);
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: var(--gap);
+}
+
+.cell {
+  border-radius: var(--radius);
+  background: var(--cell-bg);
+  transition: background-color 0.25s ease;
+}
+
+.tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc((100% - 3 * var(--gap)) / 4);
+  height: calc((100% - 3 * var(--gap)) / 4);
+  transform: translate(
+    calc(var(--x, 0) * (100% + var(--gap))),
+    calc(var(--y, 0) * (100% + var(--gap)))
+  );
+  transition: transform var(--move-ms) ease-in-out;
+  --tbg: var(--tile-2-bg);
+  --tfg: var(--tile-2-fg);
+}
+
+.tile.is-merged,
+.tile.is-new {
+  z-index: 1;
+}
+
+.tile-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  background: var(--tbg);
+  color: var(--tfg);
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 8vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.tile[data-digits="3"] .tile-inner {
+  font-size: calc(clamp(1.5rem, 8vw, 2.25rem) * 0.8);
+}
+
+.tile[data-digits="4"] .tile-inner {
+  font-size: calc(clamp(1.5rem, 8vw, 2.25rem) * 0.62);
+}
+
+.tile[data-digits="5"] .tile-inner {
+  font-size: calc(clamp(1.5rem, 8vw, 2.25rem) * 0.5);
+}
+
+.tile[data-digits="6"] .tile-inner {
+  font-size: calc(clamp(1.5rem, 8vw, 2.25rem) * 0.42);
+}
+
+.tile[data-value="4"] { --tbg: var(--tile-4-bg); --tfg: var(--tile-4-fg); }
+.tile[data-value="8"] { --tbg: var(--tile-8-bg); --tfg: var(--tile-8-fg); }
+.tile[data-value="16"] { --tbg: var(--tile-16-bg); --tfg: var(--tile-16-fg); }
+.tile[data-value="32"] { --tbg: var(--tile-32-bg); --tfg: var(--tile-32-fg); }
+.tile[data-value="64"] { --tbg: var(--tile-64-bg); --tfg: var(--tile-64-fg); }
+.tile[data-value="128"] { --tbg: var(--tile-128-bg); --tfg: var(--tile-128-fg); }
+.tile[data-value="256"] { --tbg: var(--tile-256-bg); --tfg: var(--tile-256-fg); }
+.tile[data-value="512"] { --tbg: var(--tile-512-bg); --tfg: var(--tile-512-fg); }
+.tile[data-value="1024"] { --tbg: var(--tile-1024-bg); --tfg: var(--tile-1024-fg); }
+.tile[data-value="max"] { --tbg: var(--tile-max-bg); --tfg: var(--tile-max-fg); }
+
+.tile[data-value="max"] .tile-inner {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.tile.is-new .tile-inner {
+  animation: tile-appear var(--pop-ms) ease-out;
+}
+
+.tile.is-merged .tile-inner {
+  animation: tile-pop var(--pop-ms) ease-out;
+}
+
+/* 입력이 들어와 애니메이션을 최종 상태로 스냅할 때 */
+.tiles.is-snapping .tile {
+  transition: none;
+}
+
+@keyframes tile-appear {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes tile-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* 게임 오버 / 이정표 덮개 */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--overlay-bg);
+  text-align: center;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay-message {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 6vw, 1.625rem);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ==========================================================
+   버튼과 안내
+   ========================================================== */
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.hint {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.app-footer {
+  padding-block: 16px 40px;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  text-align: center;
+  letter-spacing: 0.3em;
+}
+
+/* ==========================================================
+   움직임 줄이기: 모든 전환·애니메이션 끄고 즉시 최종 상태
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

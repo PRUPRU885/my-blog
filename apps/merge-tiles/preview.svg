@@ -1,0 +1,31 @@
+<svg class="app-preview" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <!-- 메인 페이지 카드용 미리보기: 색은 블로그 CSS 변수로 칠한다 -->
+  <rect class="pv-board" width="120" height="120" rx="4"/>
+  <rect class="pv-cell" x="4" y="4" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="33" y="4" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="62" y="4" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="91" y="4" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="4" y="33" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="33" y="33" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="62" y="33" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="91" y="33" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="4" y="62" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="33" y="62" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="62" y="62" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="91" y="62" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="4" y="91" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="33" y="91" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="62" y="91" width="25" height="25" rx="2"/>
+  <rect class="pv-cell" x="91" y="91" width="25" height="25" rx="2"/>
+  <g class="pv-t1"><rect x="4" y="4" width="25" height="25" rx="2"/><text x="16.5" y="16.5" font-size="11">2</text></g>
+  <g class="pv-t1"><rect x="62" y="4" width="25" height="25" rx="2"/><text x="74.5" y="16.5" font-size="11">4</text></g>
+  <g class="pv-t2"><rect x="33" y="33" width="25" height="25" rx="2"/><text x="45.5" y="45.5" font-size="11">8</text></g>
+  <g class="pv-t2"><rect x="91" y="33" width="25" height="25" rx="2"/><text x="103.5" y="45.5" font-size="11">16</text></g>
+  <g class="pv-t1"><rect x="4" y="62" width="25" height="25" rx="2"/><text x="16.5" y="74.5" font-size="11">4</text></g>
+  <g class="pv-t2"><rect x="33" y="62" width="25" height="25" rx="2"/><text x="45.5" y="74.5" font-size="11">32</text></g>
+  <g class="pv-t3"><rect x="62" y="62" width="25" height="25" rx="2"/><text x="74.5" y="74.5" font-size="11">64</text></g>
+  <g class="pv-t1"><rect x="4" y="91" width="25" height="25" rx="2"/><text x="16.5" y="103.5" font-size="11">2</text></g>
+  <g class="pv-t3"><rect x="33" y="91" width="25" height="25" rx="2"/><text x="45.5" y="103.5" font-size="9">128</text></g>
+  <g class="pv-t3"><rect x="62" y="91" width="25" height="25" rx="2"/><text x="74.5" y="103.5" font-size="9">256</text></g>
+  <g class="pv-t4"><rect x="91" y="91" width="25" height="25" rx="2"/><text x="103.5" y="103.5" font-size="7.5">1024</text></g>
+</svg>
